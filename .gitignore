@@ -1,0 +1,25 @@
+# Build output
+build/
+bin/
+*.obj
+*.pdb
+*.ilk
+*.idb
+*.iobj
+*.ipdb
+*.tlog
+*.pch
+*.opendb
+
+# Runtime dumps
+netvar_dump.txt
+
+# IDE / temp
+.vs/
+*.user
+*.suo
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
