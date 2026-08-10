@@ -36,12 +36,20 @@ namespace sdk::entities {
         class iterator {
         public:
             iterator(int idx, int end) : idx_(idx), end_(end) { SkipInvalid(); }
-            C_BaseEntity operator*() const { return At(idx_); }
+            C_BaseEntity operator*() const { return cur_; }
             iterator& operator++() { ++idx_; SkipInvalid(); return *this; }
             bool operator!=(const iterator& o) const { return idx_ != o.idx_; }
         private:
-            void SkipInvalid() { while (idx_ < end_ && !At(idx_).Valid()) ++idx_; }
+            void SkipInvalid() {
+                for (;;) {
+                    if (idx_ >= end_) { cur_ = C_BaseEntity(nullptr); return; }
+                    C_BaseEntity e = At(idx_);
+                    if (e.Valid()) { cur_ = e; return; }
+                    ++idx_;
+                }
+            }
             int idx_, end_;
+            C_BaseEntity cur_;
         };
         explicit AllRange(int count) : count_(count) {}
         iterator begin() const { return iterator(1, count_ + 1); }

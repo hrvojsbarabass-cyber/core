@@ -2,6 +2,11 @@
 #include <core/math.hpp>
 #include <core/memory.hpp>
 #include "usercmd.hpp"
+namespace sdk::vt {
+    inline void* (*GetClientEntity)(void*, int) = nullptr;
+    inline void* (*GetClientEntityFromHandle)(void*, void*) = nullptr;
+    inline int   (*HighestEntityIndex)(void*) = nullptr;
+}
 struct RecvProp;
 struct RecvTable {
     RecvProp* props;
@@ -44,12 +49,24 @@ public:
 class IClientEntityList {
 public:
     void* GetClientEntity(int ent_index) {
+        if (sdk::vt::GetClientEntity) {
+            __try { return sdk::vt::GetClientEntity(this, ent_index); }
+            __except (EXCEPTION_EXECUTE_HANDLER) { return nullptr; }
+        }
         return Memory::SafeVTableCall<void*>(this, 3, ent_index);
     }
     void* GetClientEntityFromHandle(unsigned long ent_handle) {
+        if (sdk::vt::GetClientEntityFromHandle) {
+            __try { return sdk::vt::GetClientEntityFromHandle(this, &ent_handle); }
+            __except (EXCEPTION_EXECUTE_HANDLER) { return nullptr; }
+        }
         return Memory::SafeVTableCall<void*>(this, 2, &ent_handle);
     }
     int HighestEntityIndex() {
+        if (sdk::vt::HighestEntityIndex) {
+            __try { return sdk::vt::HighestEntityIndex(this); }
+            __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
+        }
         return Memory::SafeVTableCall<int>(this, 6);
     }
 };

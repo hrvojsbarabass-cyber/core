@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
 project(core CXX)
 
+option(CORE_DEBUG "Enable debug self-tests and health report" ON)
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL")
@@ -56,9 +58,12 @@ target_include_directories(core PRIVATE
 )
 
 target_compile_definitions(core PRIVATE
-    CORE_DEBUG
     IMGUI_IMPL_WIN32_DISABLE_GAMEPAD
 )
+
+if(CORE_DEBUG)
+    target_compile_definitions(core PRIVATE CORE_DEBUG)
+endif()
 
 if(MSVC)
     target_compile_options(core PRIVATE /W4 /permissive-)

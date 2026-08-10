@@ -1,10 +1,13 @@
 #pragma once
 #include <Windows.h>
+#include <chrono>
 #include "console.hpp"
 #include <core/memory.hpp>
 #include <sdk/game/entity.hpp>
 #include <core/context.hpp>
 #include <sdk/services.hpp>
+#include <sdk/netvars/netvars.hpp>
+#include <sdk/entities/entity_list.hpp>
 #include <generated/engine/signatures.hpp>
 #include <generated/client/signatures.hpp>
 #include "sdk/interfaces.hpp"
@@ -70,6 +73,35 @@ namespace SDK {
         Log(LogLevel::Info, "[modules] %d/%d PASS", pass, pass + fail);
         if (fail) Log(LogLevel::Error, "[modules] %d FAILURES", fail);
         return fail;
+    }
+    static int TestPerf() {
+        using clock = std::chrono::steady_clock;
+        volatile int sink = 0;
+        const char* table = "DT_BasePlayer";
+        const char* prop  = generated::client::netvars::DT_BasePlayer::m_iHealth;
+        for (int i = 0; i < 1000; ++i) sink += sdk::netvars::Offset(table, prop);
+        auto t0 = clock::now();
+        for (int i = 0; i < 100000; ++i) sink += sdk::netvars::Offset(table, prop);
+        auto t1 = clock::now();
+        double us = std::chrono::duration<double, std::micro>(t1 - t0).count();
+        Log(LogLevel::Info, "[perf] 100k netvars::Offset: %.2f us (%.2f ns/call)",
+            us, us * 1000.0 / 100000.0);
+        SdkServices* svc = sdk::Services();
+        if (svc && svc->entities.HighestIndex() > 0) {
+            int hi = svc->entities.HighestIndex();
+            for (int i = 0; i < 100; ++i)
+                for (int j = 1; j <= hi; ++j) sink += (int)(uintptr_t)svc->entities.Get(j);
+            auto e0 = clock::now();
+            for (int i = 0; i < 10000; ++i)
+                for (int j = 1; j <= hi; ++j) sink += (int)(uintptr_t)svc->entities.Get(j);
+            auto e1 = clock::now();
+            double eus = std::chrono::duration<double, std::micro>(e1 - e0).count();
+            Log(LogLevel::Info, "[perf] 10k x %d entities::Get: %.2f us (%.2f ns/Get)",
+                hi, eus, eus * 1000.0 / (10000.0 * hi));
+        } else {
+            Log(LogLevel::Info, "[perf] entities::Get: SKIP (no entities in menu state)");
+        }
+        return 0;
     }
     inline void RunSelfTest(Memory::Modules& modules, ClientClass* net_classes, CoreContext* ctx) {
         int fail = 0;
@@ -235,6 +267,7 @@ namespace SDK {
             Log(LogLevel::Info, "[prediction] 2/2 PASS");
         } while (0);
         Test::TestGlobalVars();
+        TestPerf();
         Log(LogLevel::Info, "==========================");
         if (fail == 0)
             Log(LogLevel::Info, "   PHASE 3 DONE (ConVar Runtime)");

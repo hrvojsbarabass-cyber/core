@@ -19,6 +19,12 @@ namespace SDK {
     static SdkServices g_Services = {};
     static Memory::Modules g_Modules = {};
     static GlobalsResolver::RetryState g_globalsRetry;
+    template<typename T>
+    static T ResolveSlotFn(void* iface, int slot) {
+        void* fn = Memory::GetVFunc(iface, slot);
+        if (!fn || !Memory::IsExecutable(fn)) return nullptr;
+        return reinterpret_cast<T>(fn);
+    }
     void InvalidateRuntime() {
         Log(LogLevel::Info, "[sdk] InvalidateRuntime");
         GlobalVars = nullptr;
@@ -67,6 +73,12 @@ namespace SDK {
         g_Services.model_info   = g_Interfaces.ModelInfo;
         g_Services.prediction   = g_Interfaces.Prediction;
         g_Services.entities.Init(g_Interfaces.EntityList, &g_Services.local_player);
+        sdk::vt::GetClientEntity          = ResolveSlotFn<void* (*)(void*, int)>(g_Interfaces.EntityList, 3);
+        sdk::vt::GetClientEntityFromHandle = ResolveSlotFn<void* (*)(void*, void*)>(g_Interfaces.EntityList, 2);
+        sdk::vt::HighestEntityIndex       = ResolveSlotFn<int (*)(void*)>(g_Interfaces.EntityList, 6);
+        sdk::vt::GetLocalPlayer           = ResolveSlotFn<int (*)(void*)>(g_Interfaces.Engine, 12);
+        sdk::vt::IsInGame                 = ResolveSlotFn<bool (*)(void*)>(g_Interfaces.Engine, 26);
+        sdk::vt::IsConnected              = ResolveSlotFn<bool (*)(void*)>(g_Interfaces.Engine, 27);
         CvarAPI cvar_api = GetCvarAPI();
         cvar_api.instance = g_Interfaces.Cvar;
         g_Services.cvar = cvar_api;
