@@ -1,5 +1,5 @@
 #pragma once
-#include "../memory.hpp"
+#include <core/memory.hpp>
 #include "usercmd.hpp"
 #include <cstdint>
 struct CBaseEntity;

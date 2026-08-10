@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <core/memory.hpp>
-#include <core/interfaces.hpp>
+#include <sdk/game/cvar.hpp>
 #include <generated/vstdlib/convar.hpp>
 #include "../../console.hpp"
 struct ConVar {

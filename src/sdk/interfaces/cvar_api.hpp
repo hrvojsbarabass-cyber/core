@@ -1,3 +1,3 @@
 #pragma once
-#include <core/interfaces/cvar.hpp>
+#include <sdk/game/cvar.hpp>
 CvarAPI GetCvarAPI();

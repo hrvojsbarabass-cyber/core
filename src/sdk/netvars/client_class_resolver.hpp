@@ -1,6 +1,6 @@
 #pragma once
 #include <core/memory.hpp>
-#include <core/interfaces/entity.hpp>
+#include <sdk/game/entity.hpp>
 #include "../../console.hpp"
 namespace ClientClassResolver {
     static constexpr int GetAllClassesSlot = 8;

@@ -2,6 +2,7 @@
 #include "entity.hpp"
 #include "handle.hpp"
 #include "weapon.hpp"
+#include <sdk/services.hpp>
 class C_BasePlayer : public C_BaseEntity {
 public:
     using C_BaseEntity::C_BaseEntity;
@@ -28,7 +29,7 @@ public:
         int h = sdk::mem::Read<int>(ptr_, sdk::netvars::Offset(
             "DT_BasePlayer", generated::client::netvars::DT_BasePlayer::m_hActiveWeapon));
         if (!CBaseHandle(static_cast<uint32_t>(h)).IsValid()) return C_BaseCombatWeapon(nullptr);
-        auto list = sdk::Ctx() ? sdk::Ctx()->sdk.entity_list : nullptr;
+        auto list = sdk::Services() ? sdk::Services()->entity_list : nullptr;
         if (!list) return C_BaseCombatWeapon(nullptr);
         void* raw = list->GetClientEntityFromHandle(static_cast<unsigned long>(h));
         return C_BaseCombatWeapon(raw);

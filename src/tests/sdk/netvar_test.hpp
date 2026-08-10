@@ -1,8 +1,8 @@
 #pragma once
 #include <unordered_set>
 #include <cstring>
-#include <core/interfaces/netvars.hpp>
-#include <core/interfaces/entity.hpp>
+#include <sdk/game/netvars.hpp>
+#include <sdk/game/entity.hpp>
 #include <core/memory.hpp>
 #include "console.hpp"
 namespace Test {

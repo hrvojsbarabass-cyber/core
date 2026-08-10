@@ -1,12 +1,11 @@
 #pragma once
 #include <sdk/sdk.hpp>
-#include <core/math.hpp>
+#include <sdk/services.hpp>
 namespace sdk {
     inline CGlobalVarsBase* GlobalVars() {
         if (!sdk::HasCapability(Capability::GlobalVars)) return nullptr;
-        auto ctx = Ctx();
-        if (!ctx) return nullptr;
-        return ctx->runtime.globals;
+        SdkServices* svc = Services();
+        return svc ? svc->globals : nullptr;
     }
     inline CGlobalVarsBase* Globals() {
         return GlobalVars();

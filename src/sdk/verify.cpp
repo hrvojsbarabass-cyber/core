@@ -1,6 +1,6 @@
 #include "verify.hpp"
 #include <core/memory.hpp>
-#include <core/interfaces/netvars.hpp>
+#include <sdk/game/netvars.hpp>
 #include <generated/client/offsets.hpp>
 #include <generated/engine/offsets.hpp>
 #include <generated/surface/offsets.hpp>
@@ -64,27 +64,27 @@ namespace SDK {
             return true;
         }
     }
-    void VerifyGenerated(CoreContext* ctx) {
-        if (!ctx) return;
+    void VerifyGenerated(CoreContext* ctx, SdkServices* svc, Memory::Modules& modules) {
+        if (!ctx || !svc) return;
         SdkStatus& st = ctx->status;
-        Memory::Modules& M = ctx->memory.modules;
+        Memory::Modules& M = modules;
         Log(LogLevel::Info, "[SDK VERIFY] start");
         IfaceCheck checks[] = {
-            { Capability::Client,   "VClient017",          (void**)&ctx->sdk.client,
+            { Capability::Client,   "VClient017",          (void**)&svc->client,
               "client.dll", generated::client::VClient017_vtable, 0 },
-            { Capability::Entities, "EntityList003",       (void**)&ctx->sdk.entity_list,
+            { Capability::Entities, "EntityList003",       (void**)&svc->entity_list,
               "client.dll", generated::client::VClientEntityList003_vtable, 0 },
-            { Capability::Engine,   "VEngineClient015",    (void**)&ctx->sdk.engine,
+            { Capability::Engine,   "VEngineClient015",    (void**)&svc->engine,
               "engine.dll", generated::engine::VEngineClient015_vtable, 12  },
-            { Capability::Surface,  "VGUI_Surface030",     (void**)&ctx->sdk.surface,
+            { Capability::Surface,  "VGUI_Surface030",     (void**)&svc->surface,
               "vguimatsurface.dll", generated::surface::VGUI_Surface030_vtable, 0 },
-            { Capability::ConVars,  "VEngineCvar007",      (void**)&ctx->sdk.cvar.instance,
+            { Capability::ConVars,  "VEngineCvar007",      (void**)&svc->cvar.instance,
               "vstdlib.dll", generated::vstdlib::VEngineCvar007_vtable, 0 },
-            { Capability::Trace,    "EngineTraceClient003",(void**)&ctx->sdk.engine_trace,
+            { Capability::Trace,    "EngineTraceClient003",(void**)&svc->engine_trace,
               "engine.dll", generated::engine::EngineTraceClient003_vtable, 4  },
-            { Capability::ModelInfo,"VModelInfoClient006", (void**)&ctx->sdk.model_info,
+            { Capability::ModelInfo,"VModelInfoClient006", (void**)&svc->model_info,
               "engine.dll", generated::engine::VModelInfoClient006_vtable, 0 },
-            { Capability::Prediction,"VClientPrediction001",(void**)&ctx->sdk.prediction,
+            { Capability::Prediction,"VClientPrediction001",(void**)&svc->prediction,
               "client.dll", generated::client::VClientPrediction001_vtable, 14  },
         };
         for (auto& c : checks) {
@@ -99,8 +99,8 @@ namespace SDK {
         }
         {
             ConVar* any = nullptr;
-            if (ctx->sdk.cvar.instance && ctx->sdk.cvar.Find)
-                any = ctx->sdk.cvar.Find("sv_cheats");
+            if (svc->cvar.instance && svc->cvar.Find)
+                any = svc->cvar.Find("sv_cheats");
             bool convar_layout = false;
             if (any && Memory::IsValidPtr(any)) {
                 uintptr_t vt = ReadVTable(any);
@@ -142,7 +142,7 @@ namespace SDK {
                 st.ok[static_cast<int>(Capability::ConVars)] && convar_layout;
         }
         {
-            bool netvars_ok = ctx->sdk.netvars != nullptr;
+            bool netvars_ok = svc->netvars != nullptr;
             if (netvars_ok) {
                 const char* probes[][2] = {
                     { "DT_BaseEntity", "m_vecOrigin" },
@@ -150,7 +150,7 @@ namespace SDK {
                     { "DT_BasePlayer", "m_hActiveWeapon" },
                 };
                 for (auto& p : probes) {
-                    if (ctx->sdk.netvars->GetOffset(p[0], p[1]) < 0) {
+                    if (svc->netvars->GetOffset(p[0], p[1]) < 0) {
                         Log(LogLevel::Error, "[verify] netvars: %s.%s missing",
                                      p[0], p[1]);
                         netvars_ok = false;
@@ -165,7 +165,7 @@ namespace SDK {
             st.ok[static_cast<int>(Capability::Netvars)] = netvars_ok;
         }
         st.ok[static_cast<int>(Capability::GlobalVars)] =
-            ctx->runtime.globals != nullptr;
+            svc->globals != nullptr;
         Log(LogLevel::Info, "===============================");
         Log(LogLevel::Info, "  [SDK VERIFY] report");
         for (int i = 0; i < static_cast<int>(Capability::Count); i++) {

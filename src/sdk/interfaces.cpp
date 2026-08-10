@@ -1,12 +1,13 @@
 #include "interfaces.hpp"
 #include "../console.hpp"
+#include <sdk/services.hpp>
 #ifdef CORE_DEBUG
 #include "../tests/sdk/selftest.hpp"
 #endif
 #include "interfaces/icvar_resolver.hpp"
 #include "interfaces/cvar_api.hpp"
 #include "interfaces/prediction_resolver.hpp"
-#include <core/interfaces/netvars.hpp>
+#include <sdk/game/netvars.hpp>
 #include "netvars/client_class_resolver.hpp"
 #include "globals_resolver.hpp"
 #include "verify.hpp"
@@ -15,25 +16,27 @@ namespace SDK {
     CGlobalVarsBase* GlobalVars = nullptr;
     bool g_InitDone = false;
     static CoreContext* ctx = nullptr;
+    static SdkServices g_Services = {};
+    static Memory::Modules g_Modules = {};
     static GlobalsResolver::RetryState g_globalsRetry;
     void InvalidateRuntime() {
         Log(LogLevel::Info, "[sdk] InvalidateRuntime");
         GlobalVars = nullptr;
-        if (ctx) ctx->runtime.globals = nullptr;
+        g_Services.globals = nullptr;
     }
     static bool ResolveOnce(bool announce) {
         if (!ctx) return false;
-        CGlobalVarsBase* gv = GlobalsResolver::Resolve(ctx->memory.modules, g_globalsRetry);
+        CGlobalVarsBase* gv = GlobalsResolver::Resolve(g_Modules, g_globalsRetry);
         if (gv) {
             if (announce) Log(LogLevel::Info, "[globals] resolved (in-game)");
             GlobalVars = gv;
-            ctx->runtime.globals = gv;
+            g_Services.globals = gv;
             ctx->status.ok[static_cast<int>(Capability::GlobalVars)] = true;
             g_globalsRetry = GlobalsResolver::RetryState{};
             return true;
         }
         GlobalVars = nullptr;
-        ctx->runtime.globals = nullptr;
+        g_Services.globals = nullptr;
         return false;
     }
     void ResolveRuntime() {
@@ -46,6 +49,8 @@ namespace SDK {
     void Initialize(CoreContext* ctx_) {
         if (g_InitDone) return;
         ctx = ctx_;
+        g_Services.self = ctx_;
+        ctx->sdk = &g_Services;
         g_Interfaces.Client     = (IBaseClientDLL*)FindInterfaceRetry("client.dll", "VClient");
         g_Interfaces.Engine     = (IVEngineClient*)FindInterfaceRetry("engine.dll", "VEngineClient");
         g_Interfaces.EntityList = (IClientEntityList*)FindInterfaceRetry("client.dll", "VClientEntityList");
@@ -54,21 +59,20 @@ namespace SDK {
         g_Interfaces.EngineTrace = (IEngineTrace*)FindInterfaceRetry("engine.dll", "EngineTraceClient");
         g_Interfaces.ModelInfo   = (IVModelInfo*)FindInterfaceRetry("engine.dll", "VModelInfoClient");
         g_Interfaces.Prediction  = (IPrediction*)FindInterfaceRetry("client.dll", "VClientPrediction");
-        ctx->sdk.engine       = g_Interfaces.Engine;
-        ctx->sdk.client       = g_Interfaces.Client;
-        ctx->sdk.entity_list  = g_Interfaces.EntityList;
-        ctx->sdk.surface      = g_Interfaces.Surface;
-        ctx->sdk.engine_trace = g_Interfaces.EngineTrace;
-        ctx->sdk.model_info   = g_Interfaces.ModelInfo;
-        ctx->sdk.prediction   = g_Interfaces.Prediction;
-        ctx->sdk.entities.Init(g_Interfaces.EntityList, &ctx->runtime.local_player);
+        g_Services.engine       = g_Interfaces.Engine;
+        g_Services.client       = g_Interfaces.Client;
+        g_Services.entity_list  = g_Interfaces.EntityList;
+        g_Services.surface      = g_Interfaces.Surface;
+        g_Services.engine_trace = g_Interfaces.EngineTrace;
+        g_Services.model_info   = g_Interfaces.ModelInfo;
+        g_Services.prediction   = g_Interfaces.Prediction;
+        g_Services.entities.Init(g_Interfaces.EntityList, &g_Services.local_player);
         CvarAPI cvar_api = GetCvarAPI();
         cvar_api.instance = g_Interfaces.Cvar;
-        ctx->sdk.cvar = cvar_api;
-        Memory::InitModules(ctx->memory.modules);
-        ctx->memory.FindPattern = static_cast<uintptr_t(*)(const Memory::Module&, const generated::Signature&)>(&Memory::FindPattern);
-        ctx->runtime.IsInGame     = []() -> bool { return g_Interfaces.Engine && g_Interfaces.Engine->IsInGame(); };
-        ctx->runtime.IsConnected  = []() -> bool { return g_Interfaces.Engine && g_Interfaces.Engine->IsConnected(); };
+        g_Services.cvar = cvar_api;
+        Memory::InitModules(g_Modules);
+        g_Services.IsInGame     = []() -> bool { return g_Interfaces.Engine && g_Interfaces.Engine->IsInGame(); };
+        g_Services.IsConnected  = []() -> bool { return g_Interfaces.Engine && g_Interfaces.Engine->IsConnected(); };
         Log(LogLevel::Info,"interfaces initialized:");
         Log(LogLevel::Info,"  Client:     %p", g_Interfaces.Client);
         Log(LogLevel::Info,"  Engine:     %p", g_Interfaces.Engine);
@@ -97,15 +101,15 @@ namespace SDK {
         if (classes) {
             NetvarManager* nv = GetNetvarManager();
             nv->Initialize(classes);
-            ctx->sdk.netvars = nv;
+            g_Services.netvars = nv;
         } else {
-            ctx->sdk.netvars = nullptr;
+            g_Services.netvars = nullptr;
         }
 #ifdef CORE_DEBUG
-        RunSelfTest(ctx->memory.modules, classes, ctx);
+        RunSelfTest(g_Modules, classes, ctx);
 #endif
         Log(LogLevel::Info, "[sdk] verifying generated data...");
-        VerifyGenerated(ctx);
+        VerifyGenerated(ctx, &g_Services, g_Modules);
         g_InitDone = true;
     }
 }

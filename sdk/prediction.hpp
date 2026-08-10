@@ -1,7 +1,8 @@
 #pragma once
 #include <sdk/sdk.hpp>
-#include <core/interfaces/prediction.hpp>
-#include <core/interfaces/usercmd.hpp>
+#include <sdk/services.hpp>
+#include <sdk/game/prediction.hpp>
+#include <sdk/game/usercmd.hpp>
 namespace sdk {
 class PredictionAPI {
 public:
@@ -26,8 +27,8 @@ public:
 private:
     IPrediction* Pred() const {
         if (!sdk::HasCapability(Capability::Prediction)) return nullptr;
-        CoreContext* ctx = Ctx();
-        return ctx ? ctx->sdk.prediction : nullptr;
+        SdkServices* svc = Services();
+        return svc ? svc->prediction : nullptr;
     }
 };
 inline PredictionAPI& Prediction() {

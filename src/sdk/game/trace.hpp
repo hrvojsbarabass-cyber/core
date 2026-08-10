@@ -1,6 +1,6 @@
 #pragma once
-#include "../math.hpp"
-#include "../memory.hpp"
+#include <core/math.hpp>
+#include <core/memory.hpp>
 struct model_t {};
 class IVModelInfo {
 public:

@@ -2,6 +2,7 @@
 #include "../crashlog.hpp"
 #include "../sdk/interfaces.hpp"
 #include "../console.hpp"
+#include <sdk/services.hpp>
 #include <Windows.h>
 #include <MinHook.h>
 typedef bool(__fastcall* CreateMoveFn)(void*, int, float, bool);
@@ -14,8 +15,9 @@ bool __fastcall hkCreateMove(void* thisptr, int sequence_number, float input_sam
     SetStage(Stage::CreateMove);
     bool result = oCreateMove(thisptr, sequence_number, input_sample_frametime, active);
     if (g_Ctx) {
-        if (g_Ctx->sdk.engine)
-            g_Ctx->runtime.local_player = g_Ctx->sdk.engine->GetLocalPlayer();
+        SdkServices* svc = sdk::Services();
+        if (svc && svc->engine)
+            svc->local_player = svc->engine->GetLocalPlayer();
         g_Ctx->InvokeOnFrame();
         g_Ctx->InvokeCreateMoveEvent(sequence_number, input_sample_frametime, active);
     }

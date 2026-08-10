@@ -2,8 +2,9 @@
 #include <Windows.h>
 #include "console.hpp"
 #include <core/memory.hpp>
-#include <core/interfaces/entity.hpp>
+#include <sdk/game/entity.hpp>
 #include <core/context.hpp>
+#include <sdk/services.hpp>
 #include <generated/engine/signatures.hpp>
 #include <generated/client/signatures.hpp>
 #include "sdk/interfaces.hpp"
@@ -111,14 +112,16 @@ namespace SDK {
             Log(LogLevel::Info, "[entity] 2/2 PASS");
         } while (0);
         do {
-            auto& E = ctx->sdk.entities;
+            SdkServices* svc = sdk::Services();
+            if (!svc) break;
+            auto& E = svc->entities;
             int hi = E.HighestIndex();
             if (hi <= 0) {
                 Log(LogLevel::Info,
                     "[entity-runtime] SKIP: HighestIndex()=%d, no entities (menu state; run in-game for full checks)", hi);
                 break;
             }
-            if (ctx->sdk.engine) ctx->runtime.local_player = ctx->sdk.engine->GetLocalPlayer();
+            if (svc->engine) svc->local_player = svc->engine->GetLocalPlayer();
             int lp = E.LocalPlayerIndex();
             bool in_range = lp >= 0 && lp <= hi;
             if (!in_range) { Log(LogLevel::Error, "[entity-runtime] local %d out of range [0..%d]", lp, hi); fail++; }
@@ -137,7 +140,9 @@ namespace SDK {
             auto cvar = SDK::g_Interfaces.Cvar;
             if (!cvar) { Log(LogLevel::Error, "[cvar] ptr null"); fail++; break; }
             Log(LogLevel::Info, "[cvar] interface OK");
-            auto& C = ctx->sdk.cvar;
+            SdkServices* svc = sdk::Services();
+            if (!svc) { Log(LogLevel::Error, "[cvar] services null"); fail++; break; }
+            auto& C = svc->cvar;
             if (!C.instance || !C.Find) {
                 Log(LogLevel::Error, "[cvar] CvarAPI incomplete (FindVar index unresolved)");
                 fail++;

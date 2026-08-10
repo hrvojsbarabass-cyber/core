@@ -1,5 +1,5 @@
 #pragma once
-#include "../math.hpp"
+#include <core/math.hpp>
 using CVector = Vector;
 using CVector2D = Vector2D;
 struct CUserCmd {

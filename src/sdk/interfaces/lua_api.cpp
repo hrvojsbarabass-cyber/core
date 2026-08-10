@@ -1,4 +1,4 @@
-#include <core/interfaces/lua.hpp>
+#include <sdk/game/lua.hpp>
 #include <core/memory.hpp>
 #include "../../console.hpp"
 #include <Windows.h>

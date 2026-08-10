@@ -1,6 +1,6 @@
 #pragma once
-#include <core/interfaces/trace.hpp>
-#include "../sdk.hpp"
+#include <sdk/game/trace.hpp>
+#include <sdk/services.hpp>
 namespace sdk::trace {
     inline constexpr unsigned int CONTENTS_EMPTY    = 0;
     inline constexpr unsigned int CONTENTS_SOLID    = 0x1;
@@ -16,8 +16,8 @@ namespace sdk::trace {
     inline constexpr unsigned int MASK_ALL         = 0xFFFFFFFF;
     inline IEngineTrace* EngineTrace() {
         if (!sdk::HasCapability(Capability::Trace)) return nullptr;
-        CoreContext* ctx = Ctx();
-        return ctx ? ctx->sdk.engine_trace : nullptr;
+        SdkServices* svc = Services();
+        return svc ? svc->engine_trace : nullptr;
     }
     class FilterSkipEntity : public ITraceFilter {
     public:

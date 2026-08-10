@@ -1,10 +1,17 @@
 #pragma once
-#include <core/interfaces.hpp>
+#include <sdk/game/entity.hpp>
+#include <sdk/game/engine.hpp>
+#include <sdk/game/surface.hpp>
+#include <sdk/game/trace.hpp>
+#include <sdk/game/prediction.hpp>
+#include <sdk/game/cvar.hpp>
+#include <core/math.hpp>
+#include <core/context.hpp>
 #include "interfaces/icvar.hpp"
 #include <Windows.h>
 #include <cstdio>
-#include <core/context.hpp>
-typedef void* (__fastcall* CreateInterfaceFn)(const char*, int*);namespace SDK {
+typedef void* (__fastcall* CreateInterfaceFn)(const char*, int*);
+namespace SDK {
     inline void* FindInterfaceRetry(const char* module_name, const char* base_name, int max = 100) {
         auto fn = (CreateInterfaceFn)GetProcAddress(GetModuleHandleA(module_name), "CreateInterface");
         if (!fn) return nullptr;

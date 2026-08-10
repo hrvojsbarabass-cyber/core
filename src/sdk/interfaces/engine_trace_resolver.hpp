@@ -1,5 +1,5 @@
 #pragma once
-#include <core/interfaces.hpp>
+#include <sdk/game/trace.hpp>
 #include <core/memory.hpp>
 #include "../../console.hpp"
 #define MASK_ALL   0xFFFFFFFF

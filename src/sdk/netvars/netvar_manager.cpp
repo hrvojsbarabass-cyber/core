@@ -1,5 +1,5 @@
-#include <core/interfaces/netvars.hpp>
-#include <core/interfaces/entity.hpp>
+#include <sdk/game/netvars.hpp>
+#include <sdk/game/entity.hpp>
 #include <core/memory.hpp>
 #include "../../console.hpp"
 #include <vector>

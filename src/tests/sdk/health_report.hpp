@@ -1,10 +1,12 @@
 #pragma once
 #include <core/context.hpp>
-#include <core/interfaces/netvars.hpp>
+#include <sdk/services.hpp>
+#include <sdk/game/netvars.hpp>
 #include "console.hpp"
 namespace Test {
     inline void RunHealthReport(CoreContext* ctx) {
         if (!ctx) return;
+        SdkServices* svc = sdk::Services();
         auto section = [](const char* name) { Log(LogLevel::Info, "%s:", name); };
         auto ok      = [](const char* label) { Log(LogLevel::Info, " [OK] %s", label); };
         auto bad     = [](const char* label) { Log(LogLevel::Error, " [!!] %s", label); };
@@ -15,25 +17,27 @@ namespace Test {
         };
         Log(LogLevel::Info, "========== CORE SDK STATUS ==========");
         section("Interfaces");
-        checkptr(ctx->sdk.engine,      "VEngineClient");
-        checkptr(ctx->sdk.client,      "VClient");
-        checkptr(ctx->sdk.entity_list, "EntityList");
-        checkptr(ctx->sdk.surface,     "Surface");
-        checkptr(ctx->sdk.cvar.instance, "Cvar");
-        checkptr(ctx->sdk.model_info,  "ModelInfo");
-        checkptr(ctx->sdk.engine_trace, "EngineTrace");
+        if (svc) {
+            checkptr(svc->engine,      "VEngineClient");
+            checkptr(svc->client,      "VClient");
+            checkptr(svc->entity_list, "EntityList");
+            checkptr(svc->surface,     "Surface");
+            checkptr(svc->cvar.instance, "Cvar");
+            checkptr(svc->model_info,  "ModelInfo");
+            checkptr(svc->engine_trace, "EngineTrace");
+        }
         section("Runtime");
-        if (ctx->runtime.IsConnected) { ctx->runtime.IsConnected(); ok("IsConnected"); }
+        if (svc && svc->IsConnected) { svc->IsConnected(); ok("IsConnected"); }
         else bad("IsConnected");
-        if (ctx->runtime.IsInGame) { ctx->runtime.IsInGame(); ok("IsInGame"); }
+        if (svc && svc->IsInGame) { svc->IsInGame(); ok("IsInGame"); }
         else bad("IsInGame");
-        if (ctx->runtime.globals) ok("Globals");
+        if (svc && svc->globals) ok("Globals");
         else skip("Globals (deferred)");
         section("Netvars");
-        if (ctx->sdk.netvars) {
+        if (svc && svc->netvars) {
             ok("ClientClasses");
             ok("RecvTables");
-            int probe = ctx->sdk.netvars->GetOffset("DT_BaseEntity", "m_vecOrigin");
+            int probe = svc->netvars->GetOffset("DT_BaseEntity", "m_vecOrigin");
             if (probe >= 0) ok("Offset resolver");
             else bad("Offset resolver");
         } else {

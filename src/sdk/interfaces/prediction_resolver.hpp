@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <core/memory.hpp>
-#include <core/interfaces/prediction.hpp>
+#include <sdk/game/prediction.hpp>
 #include <generated/client/offsets.hpp>
 #include "../../console.hpp"
 namespace PredictionResolver {

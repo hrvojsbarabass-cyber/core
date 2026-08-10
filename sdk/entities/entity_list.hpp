@@ -2,32 +2,33 @@
 #include "entity.hpp"
 #include "player.hpp"
 #include "handle.hpp"
+#include <sdk/services.hpp>
 namespace sdk::entities {
     inline bool Enabled() {
         return sdk::HasCapability(Capability::Entities);
     }
     inline int Count() {
         if (!Enabled()) return 0;
-        CoreContext* ctx = Ctx();
-        return ctx ? ctx->sdk.entities.HighestIndex() : 0;
+        SdkServices* svc = Services();
+        return svc ? svc->entities.HighestIndex() : 0;
     }
     inline C_BaseEntity At(int index) {
         if (!Enabled()) return C_BaseEntity(nullptr);
-        CoreContext* ctx = Ctx();
-        if (!ctx) return C_BaseEntity(nullptr);
-        return C_BaseEntity(ctx->sdk.entities.Get(index));
+        SdkServices* svc = Services();
+        if (!svc) return C_BaseEntity(nullptr);
+        return C_BaseEntity(svc->entities.Get(index));
     }
     inline C_BasePlayer LocalPlayer() {
         if (!Enabled()) return C_BasePlayer(nullptr);
-        CoreContext* ctx = Ctx();
-        if (!ctx) return C_BasePlayer(nullptr);
-        return C_BasePlayer(ctx->sdk.entities.LocalPlayer());
+        SdkServices* svc = Services();
+        if (!svc) return C_BasePlayer(nullptr);
+        return C_BasePlayer(svc->entities.LocalPlayer());
     }
     inline C_BaseEntity FromHandle(uint32_t handle) {
         if (!Enabled() || !CBaseHandle(handle).IsValid()) return C_BaseEntity(nullptr);
-        CoreContext* ctx = Ctx();
-        if (!ctx || !ctx->sdk.entity_list) return C_BaseEntity(nullptr);
-        void* raw = ctx->sdk.entity_list->GetClientEntityFromHandle(handle);
+        SdkServices* svc = Services();
+        if (!svc || !svc->entity_list) return C_BaseEntity(nullptr);
+        void* raw = svc->entity_list->GetClientEntityFromHandle(handle);
         return C_BaseEntity(raw);
     }
     class AllRange {
