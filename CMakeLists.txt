@@ -48,8 +48,8 @@ set(CORE_IMGUI_SOURCES
 add_library(core SHARED ${CORE_SOURCES} ${CORE_IMGUI_SOURCES})
 
 target_include_directories(core PRIVATE
-    ${CMAKE_SOURCE_DIR}          # public typed sdk/ + generated/
-    ${CMAKE_SOURCE_DIR}/src      # engine sources
+    ${CMAKE_SOURCE_DIR}
+    ${CMAKE_SOURCE_DIR}/src
     ${CORE_IMGUI_DIR}
     ${CORE_IMGUI_DIR}/backends
     ${CORE_MINHOOK_INCLUDE}
